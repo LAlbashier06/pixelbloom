@@ -1,0 +1,120 @@
+{
+  "info": {
+    "name": "PixelBloom API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local REST API test collection for PixelBloom (/api/florist)."
+  },
+  "item": [
+    {
+      "name": "Recommend Bouquet - Happy Path (Tulips under 500)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Returns bouquet containing tulip', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.bouquet).to.be.an('object');",
+              "  pm.expect(json.bouquet.stems).to.include('tulip');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"warm romantic bouquet with tulips under 500 pesos\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/florist",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "florist"]
+        }
+      }
+    },
+    {
+      "name": "Recommend Bouquet - Empty Prompt (Fallback/Validation)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Returns local fallback with null bouquet', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.bouquet).to.eql(null);",
+              "  pm.expect(json.source).to.eql('local');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/florist",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "florist"]
+        }
+      }
+    },
+    {
+      "name": "Homepage Health Check (GET /)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('HTML contains PixelBloom', function () {",
+              "  pm.expect(pm.response.text()).to.include('PixelBloom');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:3000/",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": [""]
+        }
+      }
+    }
+  ]
+}
